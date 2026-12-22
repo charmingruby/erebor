@@ -1,8 +1,6 @@
 # Erebor
 
-Erebor provides reusable infrastructure packages for Go projects. Keep business
-logic and application wiring in consumers. Start with the package that owns the
-capability and check its public API before extending it.
+Erebor provides reusable infrastructure packages for Go projects. Keep busines logic and application wiring in consumers. Start with the package that owns the capability and check its public API before extending it.
 
 ## Documentation
 
@@ -13,6 +11,6 @@ capability and check its public API before extending it.
 
 Follow the [installation instructions in the qwer README](https://github.com/charmingruby/qwer#install).
 
-| Skill | How to use |
-| --- | --- |
+| Skill                                                                                               | How to use                                                                                                   |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | [`erebor-maintain`](https://github.com/charmingruby/qwer/blob/main/skills/erebor-maintain/SKILL.md) | Use to implement or fix reusable infrastructure. Follow its package, compatibility, and verification checks. |
