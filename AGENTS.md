@@ -7,7 +7,7 @@ capability and check its public API before extending it.
 ## Documentation
 
 - Use the [README](README.md) to find packages and the [Taskfile](Taskfile.yml) for verification commands.
-- Consult the [Erebor guides in qwer](https://github.com/charmingruby/qwer/blob/main/docs/erebor/README.md) for package boundaries and testing. Update public API documentation alongside the package it describes.
+- Consult the [Erebor guides in qwer](https://github.com/charmingruby/qwer/blob/main/docs/erebor/README.md) to find public APIs and when to use them. Update public API documentation alongside the package it describes.
 
 ## Skills
 
