@@ -15,4 +15,4 @@ Follow the [installation instructions in the qwer README](https://github.com/cha
 
 | Skill | How to use |
 | --- | --- |
-| [`erebor-impl`](https://github.com/charmingruby/qwer/blob/main/skills/erebor-impl/SKILL.md) | Use to implement or fix reusable infrastructure. Follow its package, compatibility, and verification checks. |
+| [`erebor-maintain`](https://github.com/charmingruby/qwer/blob/main/skills/erebor-maintain/SKILL.md) | Use to implement or fix reusable infrastructure. Follow its package, compatibility, and verification checks. |
