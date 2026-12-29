@@ -23,8 +23,8 @@ func ParseRequest[T any](w http.ResponseWriter, r *http.Request) (*T, error) {
 	var obj T
 
 	if err := json.UnmarshalRead(r.Body, &obj); err != nil {
-		writeResponse(w, http.StatusBadRequest, map[string]string{
-			"message": fmt.Sprintf("%s: %s", ErrInvalidPayload.Error(), err.Error()),
+		writeResponse(w, http.StatusBadRequest, ErrorResponse{
+			Message: fmt.Sprintf("%s: %s", ErrInvalidPayload.Error(), err.Error()),
 		})
 
 		return nil, err

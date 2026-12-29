@@ -23,22 +23,21 @@ func toolPolicyMiddleware() genai.Middleware {
 				}
 
 				requests := response.ToolRequests()
+				if len(requests) == 0 {
+					return response, nil
+				}
 				if len(requests) > 1 {
 					return nil, fmt.Errorf("%w: only one tool call per turn is allowed", ErrInference)
 				}
 
-				allowed := make(map[string]struct{}, len(params.Request.Tools))
+				name := requests[0].ToolRequest.Name
 				for _, tool := range params.Request.Tools {
-					allowed[tool.Name] = struct{}{}
-				}
-
-				for _, part := range requests {
-					if _, ok := allowed[part.ToolRequest.Name]; !ok {
-						return nil, fmt.Errorf("%w: unavailable tool %q", ErrInference, part.ToolRequest.Name)
+					if tool.Name == name {
+						return response, nil
 					}
 				}
 
-				return response, nil
+				return nil, fmt.Errorf("%w: unavailable tool %q", ErrInference, name)
 			},
 		}, nil
 	})
