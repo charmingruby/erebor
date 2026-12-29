@@ -62,16 +62,16 @@ func (e *Embedder) Embed(
 		return nil, errors.New("unexpected embedding dimensions")
 	}
 
-	var norm float64
+	hasNonZero := false
 	for _, value := range vector {
 		if math.IsNaN(float64(value)) || math.IsInf(float64(value), 0) {
 			return nil, errors.New("non-finite embedding")
 		}
 
-		norm += float64(value) * float64(value)
+		hasNonZero = hasNonZero || value != 0
 	}
 
-	if norm == 0 {
+	if !hasNonZero {
 		return nil, errors.New("zero embedding")
 	}
 

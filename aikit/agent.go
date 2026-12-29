@@ -20,7 +20,7 @@ type Agent struct {
 	name string
 }
 
-// DefineAgent registers an agent with the supplied model, tools, and prompt.
+// DefineAgent registers and returns an agent with the supplied model, tools, and prompt.
 func DefineAgent(
 	ak *AIKit,
 	name string,
@@ -28,7 +28,7 @@ func DefineAgent(
 	tools []Tool,
 	prompt aix.InlinePrompt,
 	opts ...aix.AgentOption[struct{}],
-) (*Agent, error) {
+) *Agent {
 	refs := make([]genai.ToolRef, 0, len(tools))
 	for _, tool := range tools {
 		genkit.RegisterAction(ak.Genkit, tool.Ref)
@@ -52,7 +52,7 @@ func DefineAgent(
 	return &Agent{
 		def:  def,
 		name: name,
-	}, nil
+	}
 }
 
 // Run sends a message to the agent and returns its text response.

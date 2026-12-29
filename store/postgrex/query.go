@@ -81,9 +81,7 @@ func ExecReturning[T any](ctx context.Context, stmts *Statements, name string, a
 		return value, err
 	}
 
-	if err := stmt.QueryRowxContext(ctx, args...).Scan(&value); err != nil {
-		return value, err
-	}
+	err = stmt.QueryRowxContext(ctx, args...).Scan(&value)
 
-	return value, nil
+	return value, err
 }

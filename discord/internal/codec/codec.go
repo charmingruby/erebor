@@ -133,6 +133,43 @@ func decodeAttachment(file *discordgo.MessageAttachment) *api.Attachment {
 	}
 }
 
+func decodeRole(role *discordgo.Role) *api.Role {
+	return &api.Role{
+		ID:          role.ID,
+		Name:        role.Name,
+		Color:       role.Color,
+		Hoist:       role.Hoist,
+		Position:    role.Position,
+		Permissions: role.Permissions,
+		Managed:     role.Managed,
+		Mentionable: role.Mentionable,
+	}
+}
+
+func decodeChannel(channel *discordgo.Channel) *api.Channel {
+	return &api.Channel{
+		ID:       channel.ID,
+		GuildID:  channel.GuildID,
+		Name:     channel.Name,
+		Type:     api.ChannelType(channel.Type),
+		ParentID: channel.ParentID,
+	}
+}
+
+func decodeMessage(message *discordgo.Message) *api.Message {
+	out := &api.Message{
+		ID:        message.ID,
+		ChannelID: message.ChannelID,
+		GuildID:   message.GuildID,
+		Content:   message.Content,
+		Author:    decodeUser(message.Author),
+	}
+	for _, file := range message.Attachments {
+		out.Attachments = append(out.Attachments, decodeAttachment(file))
+	}
+	return out
+}
+
 func decodeResolved(data *discordgo.ApplicationCommandInteractionDataResolved) *api.Resolved {
 	if data == nil {
 		return nil
@@ -141,40 +178,9 @@ func decodeResolved(data *discordgo.ApplicationCommandInteractionDataResolved) *
 		Users:       mapObjects(data.Users, decodeUser),
 		Members:     mapObjects(data.Members, decodeMember),
 		Attachments: mapObjects(data.Attachments, decodeAttachment),
-		Roles: mapObjects(data.Roles, func(role *discordgo.Role) *api.Role {
-			return &api.Role{
-				ID:          role.ID,
-				Name:        role.Name,
-				Color:       role.Color,
-				Hoist:       role.Hoist,
-				Position:    role.Position,
-				Permissions: role.Permissions,
-				Managed:     role.Managed,
-				Mentionable: role.Mentionable,
-			}
-		}),
-		Channels: mapObjects(data.Channels, func(channel *discordgo.Channel) *api.Channel {
-			return &api.Channel{
-				ID:       channel.ID,
-				GuildID:  channel.GuildID,
-				Name:     channel.Name,
-				Type:     api.ChannelType(channel.Type),
-				ParentID: channel.ParentID,
-			}
-		}),
-		Messages: mapObjects(data.Messages, func(message *discordgo.Message) *api.Message {
-			out := &api.Message{
-				ID:        message.ID,
-				ChannelID: message.ChannelID,
-				GuildID:   message.GuildID,
-				Content:   message.Content,
-				Author:    decodeUser(message.Author),
-			}
-			for _, file := range message.Attachments {
-				out.Attachments = append(out.Attachments, decodeAttachment(file))
-			}
-			return out
-		}),
+		Roles:       mapObjects(data.Roles, decodeRole),
+		Channels:    mapObjects(data.Channels, decodeChannel),
+		Messages:    mapObjects(data.Messages, decodeMessage),
 	}
 }
 

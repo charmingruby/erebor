@@ -87,30 +87,35 @@ func (b *Bot) overwriteCommands(ctx context.Context, guildID string, commands []
 }
 
 func compileCommand(def api.Command) (registeredCommand, error) {
-	return compileCommandAtDepth(def, 0)
-}
+	options, handler, err := compileOptions(def, 0)
+	if err != nil {
+		return registeredCommand{}, err
+	}
 
-func compileCommandAtDepth(def api.Command, depth int) (registeredCommand, error) {
-	compiled := registeredCommand{
+	return registeredCommand{
 		definition: &discordgo.ApplicationCommand{
 			Name:        def.Name,
 			Description: def.Description,
 			Type:        discordgo.ChatApplicationCommand,
-			Options:     codec.Parameters(def.Parameters),
+			Options:     options,
 		},
-		handler:             def.Handler,
+		handler:             handler,
 		onlyVisibleToCaller: def.OnlyVisibleToCaller,
-	}
+	}, nil
+}
 
+func compileOptions(def api.Command, depth int) ([]*discordgo.ApplicationCommandOption, api.CommandHandler, error) {
+	options := codec.Parameters(def.Parameters)
 	if len(def.Subcommands) == 0 {
 		if def.Handler == nil {
-			return registeredCommand{}, fmt.Errorf("%w: command %q needs a handler", ErrInvalidCommand, def.Name)
+			return nil, nil, fmt.Errorf("%w: command %q needs a handler", ErrInvalidCommand, def.Name)
 		}
-		return compiled, nil
+
+		return options, def.Handler, nil
 	}
 
 	if def.Handler != nil || len(def.Parameters) > 0 {
-		return registeredCommand{}, fmt.Errorf(
+		return nil, nil, fmt.Errorf(
 			"%w: command %q cannot combine subcommands with a handler or parameters",
 			ErrInvalidCommand,
 			def.Name,
@@ -118,14 +123,13 @@ func compileCommandAtDepth(def api.Command, depth int) (registeredCommand, error
 	}
 
 	if depth == 2 {
-		return registeredCommand{}, fmt.Errorf("%w: command nesting exceeds /command group action", ErrInvalidCommand)
+		return nil, nil, fmt.Errorf("%w: command nesting exceeds /command group action", ErrInvalidCommand)
 	}
 
 	handlers := make(map[string]api.CommandHandler, len(def.Subcommands))
-
 	for _, sub := range def.Subcommands {
 		if _, exists := handlers[sub.Name]; exists {
-			return registeredCommand{}, fmt.Errorf(
+			return nil, nil, fmt.Errorf(
 				"%w: duplicate subcommand %q in %q",
 				ErrInvalidCommand,
 				sub.Name,
@@ -133,9 +137,9 @@ func compileCommandAtDepth(def api.Command, depth int) (registeredCommand, error
 			)
 		}
 
-		child, err := compileCommandAtDepth(sub, depth+1)
+		childOptions, childHandler, err := compileOptions(sub, depth+1)
 		if err != nil {
-			return registeredCommand{}, fmt.Errorf("command %q: %w", def.Name, err)
+			return nil, nil, fmt.Errorf("command %q: %w", def.Name, err)
 		}
 
 		optionType := discordgo.ApplicationCommandOptionSubCommand
@@ -143,23 +147,22 @@ func compileCommandAtDepth(def api.Command, depth int) (registeredCommand, error
 			optionType = discordgo.ApplicationCommandOptionSubCommandGroup
 		}
 
-		handlers[sub.Name] = child.handler
-		compiled.definition.Options = append(compiled.definition.Options, &discordgo.ApplicationCommandOption{
+		handlers[sub.Name] = childHandler
+		options = append(options, &discordgo.ApplicationCommandOption{
 			Type:        optionType,
 			Name:        sub.Name,
 			Description: sub.Description,
-			Options:     child.definition.Options,
+			Options:     childOptions,
 		})
 	}
 
-	compiled.handler = func(ctx context.Context, interaction api.Interaction) (api.Response, error) {
+	handler := func(ctx context.Context, interaction api.Interaction) (api.Response, error) {
 		if len(interaction.Options) != 1 {
 			return api.Response{}, fmt.Errorf("%w: expected one subcommand", ErrInvalidCommand)
 		}
 
 		sub := interaction.Options[0]
 		handle, exists := handlers[sub.Name]
-
 		if !exists {
 			return api.Response{}, fmt.Errorf("%w: unknown subcommand %q", ErrInvalidCommand, sub.Name)
 		}
@@ -170,5 +173,5 @@ func compileCommandAtDepth(def api.Command, depth int) (registeredCommand, error
 		return handle(ctx, interaction)
 	}
 
-	return compiled, nil
+	return options, handler, nil
 }

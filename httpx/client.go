@@ -127,8 +127,8 @@ func Do[T any](
 		)
 	}
 
+	var result T
 	if res.StatusCode == http.StatusNoContent {
-		var result T
 		return &result, nil
 	}
 
@@ -137,12 +137,11 @@ func Do[T any](
 		return nil, fmt.Errorf("%w: %w", ErrDecodeResponse, err)
 	}
 
-	var result T
 	if len(bytes.TrimSpace(body)) == 0 {
 		return &result, nil
 	}
 
-	if err := json.UnmarshalRead(bytes.NewReader(body), &result); err != nil {
+	if err := json.Unmarshal(body, &result); err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrDecodeResponse, err)
 	}
 
