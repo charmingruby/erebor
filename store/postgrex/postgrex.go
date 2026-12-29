@@ -18,9 +18,5 @@ func Connect(ctx context.Context, url string) (*sqlx.DB, error) {
 		return nil, err
 	}
 
-	if err := db.PingContext(ctx); err != nil {
-		return nil, err
-	}
-
 	return db, nil
 }
