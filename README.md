@@ -20,6 +20,5 @@ Add `github.com/charmingruby/erebor` as a dependency, then import the packages y
 - [AI](aikit) — Model inference, agents, validated tools, embeddings, and MCP servers over local stdio or remote Streamable HTTP, built on Genkit.
 - [AI providers](aikit/provider) — Google AI and OpenAI integrations.
 - [Logging](o11y/logging) — Structured JSON logging and context-aware logger access.
-- [Kafka](messaging/kafkax) — Consumer-group listener with explicit offset commits.
 - [PostgreSQL](store/postgrex) — Connections, named prepared statements, typed query helpers, and transactions.
 - [Validation](validator) — Struct validation with translated, field-level errors.
